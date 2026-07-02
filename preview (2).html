@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Reminder</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f7f3ef;
+      color: #2b2b2b;
+    }
+
+    .container {
+      max-width: 1150px;
+      margin: 0 auto;
+      padding: 30px 18px;
+    }
+
+    .header {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 26px;
+      margin-bottom: 22px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      color: #3b302c;
+    }
+
+    .header p {
+      margin: 0;
+      color: #766d68;
+      line-height: 1.5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.8fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 20px;
+      color: #3b302c;
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #d8d0ca;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #8b6f61;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: #3b302c;
+      color: white;
+      margin-top: 16px;
+      padding: 13px;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      background: #efe8e2;
+      color: #3b302c;
+      margin-top: 8px;
+      padding: 13px;
+      display: none;
+    }
+
+    .notify-btn {
+      width: 100%;
+      background: #5d463c;
+      color: #fff;
+      margin-top: 14px;
+      padding: 13px;
+    }
+
+    .test-btn {
+      width: 100%;
+      background: #efe8e2;
+      color: #3b302c;
+      margin-top: 8px;
+      padding: 13px;
+    }
+
+    .small-note {
+      font-size: 13px;
+      color: #7d746f;
+      line-height: 1.5;
+      margin-top: 10px;
+    }
+
+    .today-box {
+      background: #fbf7f3;
+      border: 1px solid #efe0d7;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .today-box strong {
+      color: #3b302c;
+    }
+
+    .notification-status {
+      background: #f4eee8;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 14px;
+      font-size: 14px;
+      color: #514640;
+      line-height: 1.5;
+    }
+
+    .search-row {
+      margin-bottom: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 14px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 13px;
+      border-bottom: 1px solid #eee7e1;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f3ede8;
+      color: #3b302c;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .edit-btn {
+      background: #e8dfd8;
+      color: #3b302c;
+    }
+
+    .delete-btn {
+      background: #ffe4e4;
+      color: #9d1c1c;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #f0e4dc;
+      color: #5a4035;
+      white-space: nowrap;
+    }
+
+    .birthday-today {
+      background: #fff3d4;
+      color: #7a4b00;
+    }
+
+    .empty {
+      color: #8a817c;
+      text-align: center;
+      padding: 20px;
+    }
+
+    @media (max-width: 850px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      table {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Birthday Reminder</h1>
+      <p>Add names and birthdays, get browser notifications for today’s birthdays, calculate age, edit, delete, and automatically sort nearest birthdays to the top.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2 id="formTitle">Add New Person</h2>
+
+        <form id="birthdayForm">
+          <input type="hidden" id="editId" />
+
+          <label for="name">Name</label>
+          <input type="text" id="name" placeholder="Enter name" required />
+
+          <label for="birthday">Birthday</label>
+          <input type="date" id="birthday" required />
+
+          <button type="submit" class="primary-btn" id="submitBtn">Add Person</button>
+          <button type="button" class="secondary-btn" id="cancelBtn">Cancel Edit</button>
+        </form>
+
+        <button type="button" class="notify-btn" id="enableNotifyBtn">Enable Birthday Notifications</button>
+        <button type="button" class="test-btn" id="testNotifyBtn">Test Notification</button>
+
+        <div class="notification-status" id="notificationStatus"></div>
+
+        <p class="small-note">
+          Notification format: Today Birthday's: Name / Age, Happy Birthday Name.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>Today’s Birthday Reminder</h2>
+        <div class="today-box" id="todayReminder"></div>
+
+        <div class="search-row">
+          <input type="text" id="searchInput" placeholder="Search by name..." />
+        </div>
+
+        <h2>All Birthdays</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Birthday</th>
+              <th>Age Today</th>
+              <th>Next Birthday</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="birthdayList"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("birthdayForm");
+    const nameInput = document.getElementById("name");
+    const birthdayInput = document.getElementById("birthday");
+    const editIdInput = document.getElementById("editId");
+    const submitBtn = document.getElementById("submitBtn");
+    const cancelBtn = document.getElementById("cancelBtn");
+    const formTitle = document.getElementById("formTitle");
+    const birthdayList = document.getElementById("birthdayList");
+    const todayReminder = document.getElementById("todayReminder");
+    const searchInput = document.getElementById("searchInput");
+    const enableNotifyBtn = document.getElementById("enableNotifyBtn");
+    const testNotifyBtn = document.getElementById("testNotifyBtn");
+    const notificationStatus = document.getElementById("notificationStatus");
+
+    let people = JSON.parse(localStorage.getItem("birthdayPeople")) || [];
+
+    function saveData() {
+      localStorage.setItem("birthdayPeople", JSON.stringify(people));
+    }
+
+    function getTodayDateKey() {
+      const today = new Date();
+      return today.toISOString().split("T")[0];
+    }
+
+    function formatDate(dateString) {
+      const date = new Date(dateString + "T00:00:00");
+      return date.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
+    function isBirthdayToday(birthday) {
+      const today = new Date();
+      const birthDate = new Date(birthday + "T00:00:00");
+
+      return today.getDate() === birthDate.getDate() &&
+             today.getMonth() === birthDate.getMonth();
+    }
+
+    function calculateAgeToday(birthday) {
+      const today = new Date();
+      const birthDate = new Date(birthday + "T00:00:00");
+      let age = today.getFullYear() - birthDate.getFullYear();
+
+      const hasBirthdayPassed =
+        today.getMonth() > birthDate.getMonth() ||
+        (today.getMonth() === birthDate.getMonth() && today.getDate() >= birthDate.getDate());
+
+      if (!hasBirthdayPassed) {
+        age--;
+      }
+
+      return age;
+    }
+
+    function getDaysUntilBirthday(birthday) {
+      const today = new Date();
+      const birthDate = new Date(birthday + "T00:00:00");
+
+      const todayOnly = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+      let nextBirthday = new Date(
+        today.getFullYear(),
+        birthDate.getMonth(),
+        birthDate.getDate()
+      );
+
+      if (nextBirthday < todayOnly) {
+        nextBirthday.setFullYear(today.getFullYear() + 1);
+      }
+
+      const difference = nextBirthday - todayOnly;
+      return Math.round(difference / (1000 * 60 * 60 * 24));
+    }
+
+    function getNextBirthdayText(birthday) {
+      const daysLeft = getDaysUntilBirthday(birthday);
+
+      if (daysLeft === 0) return "Today";
+      if (daysLeft === 1) return "Tomorrow";
+      return daysLeft + " days left";
+    }
+
+    function getSortedPeople(list) {
+      return [...list].sort((a, b) => {
+        const daysA = getDaysUntilBirthday(a.birthday);
+        const daysB = getDaysUntilBirthday(b.birthday);
+
+        if (daysA !== daysB) {
+          return daysA - daysB;
+        }
+
+        return a.name.localeCompare(b.name);
+      });
+    }
+
+    function createBirthdayNotificationMessage(todayBirthdays) {
+      if (todayBirthdays.length === 1) {
+        const person = todayBirthdays[0];
+        const age = calculateAgeToday(person.birthday);
+        return `Today Birthday's: ${person.name} / ${age}, Happy Birthday ${person.name}`;
+      }
+
+      return todayBirthdays.map(person => {
+        const age = calculateAgeToday(person.birthday);
+        return `Today Birthday's: ${person.name} / ${age}, Happy Birthday ${person.name}`;
+      }).join("\n");
+    }
+
+    function renderTodayReminder() {
+      const todayBirthdays = getSortedPeople(
+        people.filter(person => isBirthdayToday(person.birthday))
+      );
+
+      if (todayBirthdays.length === 0) {
+        todayReminder.innerHTML = "No birthdays today.";
+        return;
+      }
+
+      todayReminder.innerHTML = todayBirthdays.map(person => {
+        const age = calculateAgeToday(person.birthday);
+        return `<p><strong>Today Birthday's:</strong> ${person.name} / ${age}, Happy Birthday ${person.name} 🎉</p>`;
+      }).join("");
+    }
+
+    function renderList() {
+      const searchText = searchInput.value.toLowerCase();
+
+      const filteredPeople = getSortedPeople(
+        people.filter(person => person.name.toLowerCase().includes(searchText))
+      );
+
+      if (filteredPeople.length === 0) {
+        birthdayList.innerHTML = `<tr><td colspan="6" class="empty">No records found.</td></tr>`;
+        return;
+      }
+
+      birthdayList.innerHTML = filteredPeople.map(person => {
+        const today = isBirthdayToday(person.birthday);
+        const age = calculateAgeToday(person.birthday);
+        const nextBirthday = getNextBirthdayText(person.birthday);
+
+        return `
+          <tr>
+            <td>${person.name}</td>
+            <td>${formatDate(person.birthday)}</td>
+            <td>${age}</td>
+            <td>${nextBirthday}</td>
+            <td>
+              <span class="badge ${today ? "birthday-today" : ""}">
+                ${today ? "Today" : "Upcoming"}
+              </span>
+            </td>
+            <td>
+              <div class="actions">
+                <button class="edit-btn" onclick="editPerson('${person.id}')">Edit</button>
+                <button class="delete-btn" onclick="deletePerson('${person.id}')">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function updateNotificationStatus() {
+      if (!("Notification" in window)) {
+        notificationStatus.textContent = "Your browser does not support notifications.";
+        enableNotifyBtn.disabled = true;
+        testNotifyBtn.disabled = true;
+        return;
+      }
+
+      if (Notification.permission === "granted") {
+        notificationStatus.textContent = "Notifications are enabled. Today’s birthday reminder will show when you open this app.";
+      } else if (Notification.permission === "denied") {
+        notificationStatus.textContent = "Notifications are blocked. Please allow notifications from your browser settings.";
+      } else {
+        notificationStatus.textContent = "Notifications are not enabled yet. Click the button above to allow reminders.";
+      }
+    }
+
+    async function enableNotifications() {
+      if (!("Notification" in window)) {
+        updateNotificationStatus();
+        return;
+      }
+
+      const permission = await Notification.requestPermission();
+      updateNotificationStatus();
+
+      if (permission === "granted") {
+        showTodayBirthdayNotification(false);
+      }
+    }
+
+    function showNotification(title, message) {
+      if (!("Notification" in window)) {
+        alert(message);
+        return;
+      }
+
+      if (Notification.permission === "granted") {
+        new Notification(title, {
+          body: message,
+          tag: "birthday-reminder"
+        });
+      } else {
+        alert(message);
+      }
+    }
+
+    function showTodayBirthdayNotification(oncePerDay = true) {
+      const todayBirthdays = getSortedPeople(
+        people.filter(person => isBirthdayToday(person.birthday))
+      );
+
+      if (todayBirthdays.length === 0) {
+        return;
+      }
+
+      const todayKey = getTodayDateKey();
+      const lastNotificationDate = localStorage.getItem("lastBirthdayNotificationDate");
+
+      if (oncePerDay && lastNotificationDate === todayKey) {
+        return;
+      }
+
+      const message = createBirthdayNotificationMessage(todayBirthdays);
+      showNotification("Birthday Reminder", message);
+
+      localStorage.setItem("lastBirthdayNotificationDate", todayKey);
+    }
+
+    function testNotification() {
+      showNotification("Birthday Reminder Test", "Today Birthday's: Sample Name / 25, Happy Birthday Sample Name");
+    }
+
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const name = nameInput.value.trim();
+      const birthday = birthdayInput.value;
+      const editId = editIdInput.value;
+
+      if (!name || !birthday) {
+        alert("Please enter both name and birthday.");
+        return;
+      }
+
+      if (editId) {
+        people = people.map(person => {
+          if (person.id === editId) {
+            return { ...person, name, birthday };
+          }
+          return person;
+        });
+      } else {
+        people.push({
+          id: Date.now().toString(),
+          name,
+          birthday
+        });
+      }
+
+      saveData();
+      resetForm();
+      refreshApp();
+      showTodayBirthdayNotification(false);
+    });
+
+    function editPerson(id) {
+      const person = people.find(person => person.id === id);
+      if (!person) return;
+
+      editIdInput.value = person.id;
+      nameInput.value = person.name;
+      birthdayInput.value = person.birthday;
+
+      formTitle.textContent = "Edit Person";
+      submitBtn.textContent = "Update Person";
+      cancelBtn.style.display = "block";
+    }
+
+    function deletePerson(id) {
+      const confirmDelete = confirm("Are you sure you want to delete this person?");
+      if (!confirmDelete) return;
+
+      people = people.filter(person => person.id !== id);
+      saveData();
+      refreshApp();
+    }
+
+    function resetForm() {
+      form.reset();
+      editIdInput.value = "";
+      formTitle.textContent = "Add New Person";
+      submitBtn.textContent = "Add Person";
+      cancelBtn.style.display = "none";
+    }
+
+    cancelBtn.addEventListener("click", resetForm);
+    searchInput.addEventListener("input", renderList);
+    enableNotifyBtn.addEventListener("click", enableNotifications);
+    testNotifyBtn.addEventListener("click", testNotification);
+
+    function refreshApp() {
+      renderTodayReminder();
+      renderList();
+      updateNotificationStatus();
+    }
+
+    refreshApp();
+
+    if ("Notification" in window && Notification.permission === "granted") {
+      showTodayBirthdayNotification(true);
+    }
+  </script>
+</body>
+</html>
